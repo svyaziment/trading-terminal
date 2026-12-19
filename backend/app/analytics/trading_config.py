@@ -152,12 +152,42 @@ MOEX_SESSION: Dict[str, Any] = {
     'duration_margin_minutes': 15,
 }
 
+# Issue #224: ML signal source configuration.
+# enabled=False is the master switch; when OFF the terminal behavior is
+# bit-for-bit unchanged. Read from ML_SIGNAL_SOURCE_ENABLED env using
+# _env_strict_bool (safety-critical: a typo must fail fast).
+ML_SIGNAL_SOURCE: Dict[str, Any] = {
+    'enabled': False,
+    'model_path': 'cache/ml/models/full/model_2026-H2.txt',
+    'k_sl': 4.0,
+    'rr': 3.0,
+    'threshold': 0.0,
+    'check_interval_seconds': 30,
+    'candles_lookback_minutes': 600,
+}
+
 
 def get_moex_session_config() -> Dict[str, Any]:
     """Return an isolated copy of the MOEX main-session calendar."""
     cfg = dict(MOEX_SESSION)
     cfg['weekdays'] = tuple(cfg['weekdays'])
     return cfg
+
+
+def get_ml_signal_source_config() -> Dict[str, Any]:
+    """Return an isolated copy of the ML signal source policy.
+
+    Issue #224: 'enabled' is the master switch for the ML signal source.
+    Default False. Read from ML_SIGNAL_SOURCE_ENABLED env using
+    _env_strict_bool (safety-critical: a typo must fail fast, not
+    silently mean OFF).
+    """
+    config = dict(ML_SIGNAL_SOURCE)
+    config['enabled'] = _env_strict_bool(
+        'ML_SIGNAL_SOURCE_ENABLED',
+        bool(ML_SIGNAL_SOURCE['enabled']),
+    )
+    return config
 
 
 # --- Issue #176: live equity risk gates --------------------------------------

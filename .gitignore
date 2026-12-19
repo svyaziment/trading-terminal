@@ -49,3 +49,9 @@ scripts/
 
 # Root orphan (task-346): untracked, never staged; deletion pending user confirmation.
 /strategy-lab.ru.md
+
+# Issue #224: ML dataset/model cache (resumable detached runs)
+cache/
+
+# Issue #224: project-local ML training toolchain
+.venv-ml/
