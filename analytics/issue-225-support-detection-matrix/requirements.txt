@@ -1,0 +1,22 @@
+# Issue #225 support-detection matrix - research environment (.venv-ml).
+# Versions RESOLVED by pip under a freeze constraint of the pre-existing #224 stack,
+# then pinned here. numpy/pandas/scipy/lightgbm were deliberately NOT upgraded.
+# Install: .venv-ml/Scripts/python.exe -m pip install -r requirements.txt
+
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+optuna==5.1.0
+pyarrow==24.0.0
+matplotlib==3.11.1
+pytest==9.1.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+sqlalchemy==2.0.53
+alembic==1.20.0
+pyyaml==6.0.3
+colorlog==6.12.0
+tqdm==4.70.1
+packaging==26.2
