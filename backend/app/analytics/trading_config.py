@@ -440,6 +440,7 @@ LIVE_ALERTING: Dict[str, Any] = {
     # Master switch. false keeps every event in the logs only, which is the
     # safe default for a local run without a Telegram chat.
     'telegram_alerts_enabled': True,
+    'no_price_alert_enabled': False,
 }
 
 # Acceptable ranges, same convention as LIVE_RISK_BOUNDS: float keys are
@@ -493,6 +494,10 @@ def get_live_alerting_config() -> Dict[str, Any]:
     config['telegram_alerts_enabled'] = _env_bool(
         'LIVE_TELEGRAM_ALERTS',
         bool(LIVE_ALERTING['telegram_alerts_enabled']),
+    )
+    config['no_price_alert_enabled'] = _env_bool(
+        'LIVE_NO_PRICE_ALERT',
+        bool(LIVE_ALERTING['no_price_alert_enabled']),
     )
     return config
 

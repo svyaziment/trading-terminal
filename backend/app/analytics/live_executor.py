@@ -1667,6 +1667,8 @@ class LiveExecutor:
 
         for ticker in sorted(unpriced):
             self._unpriced_alerted.add(ticker)
+            if not bool(self.alerting.get('no_price_alert_enabled', False)):
+                continue
             self._notify(
                 f"unpriced_holding:{ticker}",
                 "Позиция без цены: equity занижен",
@@ -1685,6 +1687,8 @@ class LiveExecutor:
             )
         for ticker in sorted(self._unpriced_alerted - set(unpriced)):
             self._unpriced_alerted.discard(ticker)
+            if not bool(self.alerting.get('no_price_alert_enabled', False)):
+                continue
             self._notify(
                 f"unpriced_holding_resolved:{ticker}",
                 "Цена позиции появилась: equity снова полный",

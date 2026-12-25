@@ -1147,7 +1147,11 @@ class TestHoldingPriceAlerts:
             positions=[priced_holding(average=0.0, current=0.0)], balance=10000.0
         )
         executor = make_hook_executor(
-            notifier=notifier, clock=clock, broker=broker, alert_debounce_seconds=60
+            notifier=notifier,
+            clock=clock,
+            broker=broker,
+            alert_debounce_seconds=60,
+            no_price_alert_enabled=True,
         )
 
         equity = executor._compute_live_equity()
@@ -1178,6 +1182,34 @@ class TestHoldingPriceAlerts:
             "ℹ️ *Цена позиции появилась: equity снова полный*"
         )
         assert "*Тикер:* `SBER`" in notifier.messages[-1]
+
+    def test_no_price_alert_is_silent_when_flag_is_off(self):
+        """Issue #000: the unpriced-holding alert is opt-in (default off)."""
+        clock = FakeClock()
+        notifier = FakeNotifier()
+        broker = FakeBroker(
+            positions=[priced_holding(average=0.0, current=0.0)], balance=10000.0
+        )
+        executor = make_hook_executor(
+            notifier=notifier,
+            clock=clock,
+            broker=broker,
+            alert_debounce_seconds=60,
+            no_price_alert_enabled=False,
+        )
+
+        equity = executor._compute_live_equity()
+
+        assert equity["market_value_rub"] == 0.0
+        assert executor.holdings_unpriced_total == 1
+        assert executor.unpriced_holding_tickers == ["SBER"]
+        assert notifier.messages == []
+
+        # Broker quotes again: still silent, ticker list clears.
+        broker.positions = [priced_holding(average=95.0, current=90.0)]
+        executor._compute_live_equity()
+        assert executor.unpriced_holding_tickers == []
+        assert notifier.messages == []
 
     def test_a_holding_marked_at_its_average_price_is_reported_separately(self):
         """Equity stays whole, but intraday moves are blind - say so."""
