@@ -103,6 +103,10 @@ Forbidden:
 
 **Example:** `reports/042-issue-42-fix-evaluator/`.
 
+**Rule (cwd):** all bash-scripts are executed from the **project root** `Fox@DESKTOP-LE66D7M MINGW64 /f/GIT/trading-terminal`. Scripts must use paths relative to the project root.
+
+**Rule (issue number unknown):** until the Issue number is known (recon / pre-issue phase), create the artifact folder as `reports/000-<short-description>/`. After recon, create the Issue via `gh issue create`; then **rename** the folder to `reports/<NNN>-<short-description>/` (zero-padded) and record the number in `issue-context.md`. Never guess the Issue number before it is created.
+
 Purpose: consistent sorting by Issue number and unambiguous binding of artifacts to the branch.
 
 **Mandatory task artifacts** (created once per Issue):
@@ -314,6 +318,8 @@ detached run, cache `cache/<book>/<TICKER>.json`, `--workers`, PID-file guard.
 
 - [ ] Branch created from fresh `main` with correct name.
 - [ ] Folder `reports/<NNN>-<branch-name>/` created for task artifacts.
+- [ ] Scripts executed from the project root (`/f/GIT/trading-terminal`).
+- [ ] Artifact folder uses `reports/000-...` until the Issue number is created via `gh`; renamed to `reports/<NNN>-...` afterwards.
 - [ ] `issue-context.md` exists in the folder with plan and change log.
 - [ ] Context collected via script **BEFORE** starting edits (not "eyeballing").
 - [ ] Execution plan written in `issue-context.md` and split into steps.
