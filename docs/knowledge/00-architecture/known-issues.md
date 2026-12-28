@@ -32,3 +32,31 @@
 - **Session timezone**: candles timestamps are naive (assumed MSK for trading logic). session_only forced False in backtest v1.
 - **Commission**: 0.06% round-trip (0.03%/side). Exchange fee not included separately.
 - **1d indicators**: need >=200 candles; some tickers have fewer (warning, skipped).
+
+### Issue #230 findings (2026-12-28) — `signal_4h_buy` × `levels_reversal` look-ahead
+
+Three production defects discovered while evaluating the LGBM meta-labelling hypothesis.
+All three are tracked in **Issue #231** and must be fixed before any backtest using
+`signal_4h_buy` or `levels_reversal` is interpreted as a forward performance estimate.
+
+- **D1 LOOK-AHEAD**: `signal_4h_buy` uses the CLOSE of the forming 4h bucket as its signal
+  value, but the gate is evaluated from the bucket OPEN. Up to 4 hours of future information
+  leak into the entry decision. Empirical: 96.98% of non-flat 4h BUY signals match the
+  bucket close, 8 of 29416 match the open.
+- **D2 LATCH**: `_4h_buy_active` only checks `sig_ts >= a4`, never `ts < a4 + 4h`. When
+  the 4h series stops advancing the gate latches True for months. On the 2026 holdout
+  29.6% of accepts and 18.35% of executed trades were latched.
+- **D3 NON-REPRODUCIBILITY**: `TIMEFRAME_CONFIG['4h']['days_back'] = 180` plus
+  `DELETE/INSERT` in `save_indicators` reseed path-dependent indicators (EWM ATR/RSI/MACD)
+  on every refresh. Rolling indicators (bb_position, volume_ratio) reproduce exactly,
+  path-dependent ones do not. 6.43% of stored BUY signals cannot be reproduced from the
+  final candles — backtest and live see different values for the same bar.
+
+**Impact on published results**: re-running the Issue #130 portfolio (`levels_sr_support` +
+`signal_4h_buy`, 50k RUB, 10k slot, max 5 positions) on a causal arm turns the published
++92.41% equity / PF 1.33 / 28.7% win rate into **−42.67% equity / PF 0.83 / 22.1% win rate**.
+The published result is an artefact of the three defects.
+
+**Operational rule**: until #231 is fixed, any backtest using `signal_4h_buy` or
+`levels_reversal` must be labelled as an optimistic upper bound. Strategy Lab verdicts
+"paper" based on such backtests are unsafe.
